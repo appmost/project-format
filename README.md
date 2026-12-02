@@ -1,9 +1,11 @@
 # Appmost Project Format
 
 Appmost Project Format is the open specification for `.appmostapp` project
-packages. The current reference release is **2.17.0**, with **documentVersion 2**.
+packages. The current reference release is **2.18.0**, with **documentVersion 2**.
 The semantic reference release, decoder major and numbered stored project
 versions are separate axes.
+
+Reference 2.18.0 adds per-scenario HTTP responses and variable initial values for local previews. HTTP responses can include JSON objects, lists, scalars and errors.
 
 Reference 2.17.0 adds optional signed horizontal bars with a formatted zero label and per-point value labels in SwiftUI and Jetpack Compose.
 
@@ -27,11 +29,11 @@ publication.
 
 ## Specification and releases
 
-- [Normative 2.17.0 specification](spec/2.17.0.md)
+- [Normative 2.18.0 specification](spec/2.18.0.md)
 - [Release manifest and artifact checksums](releases.json)
-- [Current type registry](registry/2.17.json)
-- [Current app, page, version and test data schemas](schemas/2.17/)
-- [Chart properties and preset defaults](registry/chart-properties-2.17.json)
+- [Current type registry](registry/2.18.json)
+- [Current app, page, version and test data schemas](schemas/2.18/)
+- [Chart properties and preset defaults](registry/chart-properties-2.18.json)
 - [Frozen 2.15.0 specification](spec/2.15.0.md), [registry](registry/2.15.json)
   and [schemas](schemas/2.15/)
 - [Frozen 2.14.0 specification](spec/2.14.0.md), [registry](registry/2.14.json)
@@ -127,7 +129,7 @@ arbitrary additions or normalize old project content.
 ## Implementation support
 
 A valid project may require features unavailable in a particular renderer.
-The [current registry](registry/2.17.json) declares support per type.
+The [current registry](registry/2.18.json) declares support per type.
 
 | Format surface | iOS (SwiftUI) | Android (Compose) | Appmost Design |
 | --- | ---: | ---: | ---: |

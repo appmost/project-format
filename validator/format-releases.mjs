@@ -25,7 +25,7 @@ export function currentFormatRelease(manifest) {
 }
 
 export function artifactPaths(publicPath) {
-  if (!/^(?:registry\/[a-z0-9.-]+\.json|schemas\/\d+\.\d+(?:\.\d+)?\/(?:app|page|version)\.schema\.json)$/.test(publicPath)) {
+  if (!/^(?:registry\/[a-z0-9.-]+\.json|schemas\/\d+\.\d+(?:\.\d+)?\/(?:app|page|test-data|version)\.schema\.json)$/.test(publicPath)) {
     throw new Error(`Invalid published format artifact path: ${publicPath}`);
   }
   return [publicPath];
