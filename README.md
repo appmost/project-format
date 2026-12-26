@@ -5,7 +5,7 @@ packages. The current reference release is **2.18.0**, with **documentVersion 2*
 The semantic reference release, decoder major and numbered stored project
 versions are separate axes.
 
-Reference 2.18.0 adds per-scenario HTTP responses and variable initial values for local previews. HTTP responses can include JSON objects, lists, scalars and errors.
+Reference 2.18.0 adds optional local HTTP responses and initial variable values for Appmost test scenarios. HTTP responses can include JSON objects, lists, scalars and errors.
 
 Reference 2.17.0 adds optional signed horizontal bars with a formatted zero label and per-point value labels in SwiftUI and Jetpack Compose.
 
