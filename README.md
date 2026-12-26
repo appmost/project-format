@@ -1,9 +1,11 @@
 # Appmost Project Format
 
 Appmost Project Format is the open specification for `.appmostapp` project
-packages. The current reference release is **2.18.0**, with **documentVersion 2**.
+packages. The current reference release is **2.19.0**, with **documentVersion 2**.
 The semantic reference release, decoder major and numbered stored project
 versions are separate axes.
+
+Reference 2.19.0 adds video playback and PDF sharing to shared App Clip prototypes. Offline Android Debug apps can use scenario HTTP responses and initial variable values.
 
 Reference 2.18.0 adds optional local HTTP responses and initial variable values for Appmost test scenarios. HTTP responses can include JSON objects, lists, scalars and errors.
 
@@ -29,11 +31,13 @@ publication.
 
 ## Specification and releases
 
-- [Normative 2.18.0 specification](spec/2.18.0.md)
+- [Normative 2.19.0 specification](spec/2.19.0.md)
 - [Release manifest and artifact checksums](releases.json)
-- [Current type registry](registry/2.18.json)
-- [Current app, page, version and test data schemas](schemas/2.18/)
-- [Chart properties and preset defaults](registry/chart-properties-2.18.json)
+- [Current type registry](registry/2.19.json)
+- [Current app, page, version and test data schemas](schemas/2.19/)
+- [Chart properties and preset defaults](registry/chart-properties-2.19.json)
+- [Frozen 2.18.0 specification](spec/2.18.0.md), [registry](registry/2.18.json)
+  and [schemas](schemas/2.18/)
 - [Frozen 2.15.0 specification](spec/2.15.0.md), [registry](registry/2.15.json)
   and [schemas](schemas/2.15/)
 - [Frozen 2.14.0 specification](spec/2.14.0.md), [registry](registry/2.14.json)
@@ -62,13 +66,16 @@ MyProject.appmostapp/
 │   └── 1/
 │       ├── version.json
 │       ├── localizations.json
+│       ├── test-data.json
 │       └── pages/
 │           └── home.json
 └── resources/
 ```
 
 `app.json` selects the active version and lists every stored version. Each
-numbered directory contains settings, pages and optional localizations.
+numbered directory contains settings and pages. Localizations and test data
+are optional. The validator checks the structure of each `test-data.json`
+against the selected release schema without running scenarios.
 Shared resources live at the package root. A format release such as 2.2.0 is
 not a valid `versions/` directory name.
 
@@ -129,7 +136,7 @@ arbitrary additions or normalize old project content.
 ## Implementation support
 
 A valid project may require features unavailable in a particular renderer.
-The [current registry](registry/2.18.json) declares support per type.
+The [current registry](registry/2.19.json) declares support per type.
 
 | Format surface | iOS (SwiftUI) | Android (Compose) | Appmost Design |
 | --- | ---: | ---: | ---: |

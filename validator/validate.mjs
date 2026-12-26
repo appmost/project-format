@@ -302,6 +302,14 @@ export async function validateProject(source, { formatVersion } = {}) {
     }
 
     const versionEntries = await visibleEntries(versionRoot, `versions/${number}/`);
+    const testDataEntry = versionEntries.find((entry) => entry.name === 'test-data.json');
+    if (testDataEntry) {
+      const testDataPath = `versions/${number}/test-data.json`;
+      if (!testDataEntry.isFile()) fail('unsafe_path', testDataPath + ' must be a regular file.');
+      if (!schemas['test-data']) fail('invalid_package', testDataPath + ' is not supported by this format release.');
+      const testData = await packageJson(root, path.join(versionRoot, testDataEntry.name), testDataPath);
+      referenceSchema(testData, schemas['test-data'], testDataPath);
+    }
     const localizationEntry = versionEntries.find((entry) => entry.name === 'localizations.json');
     if (localizationEntry) await packageJson(root, path.join(versionRoot, 'localizations.json'), `versions/${number}/localizations.json`);
   }

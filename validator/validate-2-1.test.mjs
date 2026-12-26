@@ -40,11 +40,30 @@ async function adaptive(project) {
   });
 }
 
-test('manifest selects 2.18.0 with documentVersion 2 and all frozen artifacts verify', async () => {
+test('manifest selects 2.19.0 with documentVersion 2 and all frozen artifacts verify', async () => {
   const manifest = await verifyPublishedArtifacts();
-  assert.equal(manifest.currentVersion, '2.18.0');
+  assert.equal(manifest.currentVersion, '2.19.0');
   assert.equal(manifest.documentVersion, 2);
   assert.equal((await loadFormatRelease()).registry.rowTypes.find(row => row.type === 'donutChart').introducedIn, '2.1.0');
+});
+test('optional test data uses the requested release schema', async t => {
+  const project = await valid(t);
+  const file = path.join(project, 'versions/1/test-data.json');
+  const data = { collections: {}, bindings: [], dataSets: [{ id: 'sample', name: 'Sample', values: {} }] };
+  await write(file, data);
+  await validateProject(project, { formatVersion: '2.19.0' });
+  await assert.rejects(validateProject(project, { formatVersion: '2.2.0' }), errorCode('invalid_package'));
+  data.dataSets[0].endpointResponses = [{ statusCode: 200 }];
+  await write(file, data);
+  await assert.rejects(validateProject(project), errorCode('invalid_typed_value'));
+});
+test('test data must be a regular file inside the version directory', async t => {
+  const project = await valid(t, async (p, scratch) => {
+    const outside = path.join(scratch, 'outside.json');
+    await write(outside, { collections: {}, bindings: [], dataSets: [] });
+    await symlink(outside, path.join(p, 'versions/1/test-data.json'));
+  });
+  await assert.rejects(validateProject(project), errorCode('unsafe_path'));
 });
 test('all original Git 2.0 and observed web 2.1 artifact hashes remain fixed', async () => {
   const frozen = {

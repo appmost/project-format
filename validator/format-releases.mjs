@@ -24,6 +24,12 @@ export function currentFormatRelease(manifest) {
   return {...release, version: manifest.currentVersion, documentVersion: manifest.documentVersion};
 }
 
+export function schemaNamesForRelease(release) {
+  const names = ['app', 'page', 'version'];
+  if (release.features?.some(feature => feature.id === 'testData')) names.push('test-data');
+  return names;
+}
+
 export function artifactPaths(publicPath) {
   if (!/^(?:registry\/[a-z0-9.-]+\.json|schemas\/\d+\.\d+(?:\.\d+)?\/(?:app|page|test-data|version)\.schema\.json)$/.test(publicPath)) {
     throw new Error(`Invalid published format artifact path: ${publicPath}`);
@@ -174,7 +180,10 @@ function verifyEditorialPatch(before, after) {
   if (!isDeepStrictEqual(expectedChart, after.chart)) {
     throw new Error('An editorial patch may not add or change chart semantics.');
   }
-  for (const name of ['app', 'page', 'version']) {
+  if (!isDeepStrictEqual(Object.keys(before.schemas), Object.keys(after.schemas))) {
+    throw new Error('An editorial patch may not add or remove a schema.');
+  }
+  for (const name of Object.keys(before.schemas)) {
     const expectedSchema = structuredClone(before.schemas[name]);
     expectedSchema.$id = after.schemas[name].$id;
     if (!isDeepStrictEqual(expectedSchema, after.schemas[name])) {
@@ -226,8 +235,9 @@ export async function verifyPublishedFormatReleases(manifest, readArtifact = rea
       throw new Error('Each format release must identify its actual adjacent predecessor.');
     }
     directories.add(release.directory);
+    const schemaNames = schemaNamesForRelease(release);
     const required = [`registry/${release.directory}.json`, `registry/chart-properties-${release.directory}.json`,
-      ...['app', 'page', 'version'].map(name => `schemas/${release.directory}/${name}.schema.json`)];
+      ...schemaNames.map(name => `schemas/${release.directory}/${name}.schema.json`)];
     const artifacts = new Map();
     for (const file of required) {
       const expected = release.artifacts[file];
@@ -251,7 +261,7 @@ export async function verifyPublishedFormatReleases(manifest, readArtifact = rea
       if (new Set(entries.map(entry => entry.type)).size !== entries.length) throw new Error(`Duplicate published type in ${group}.`);
     }
     const schemas = {};
-    for (const name of ['app', 'page', 'version']) {
+    for (const name of schemaNames) {
       schemas[name] = JSON.parse(artifacts.get(`schemas/${release.directory}/${name}.schema.json`));
       if (schemas[name].$id !== `https://www.appmost.ai/format/schemas/${release.directory}/${name}.schema.json`) {
         throw new Error(`Schema identity does not match format release ${version}.`);

@@ -37,10 +37,10 @@ async function modifiedErrata(change) {
   return {manifest, read: name => name.endsWith('/publication-errata.json') ? bytes : readFormatArtifact(name)};
 }
 
-test('canonical Git 2.0, frozen 2.1 references and current 2.18.0 artifacts agree', async () => {
+test('canonical Git 2.0, frozen 2.1 references and current 2.19.0 artifacts agree', async () => {
   const manifest = await readFormatReleases();
   const current = await verifyPublishedFormatReleases(manifest);
-  assert.equal(current.version, '2.18.0');
+  assert.equal(current.version, '2.19.0');
   assert.equal(current.documentVersion, 2);
   assert.equal(manifest.releases['2.0.0'].artifacts['registry/2.0.json'],
     '2d64b69aeb52ab27037636f345e82719fece2bd5092e913149913a499e091747');
@@ -57,6 +57,15 @@ test('adding a schema property under any published URL fails without changing it
     schema.properties.futureOptionalField = {type: 'boolean'};
     const read = name => name === target ? Buffer.from(JSON.stringify(schema)) : readFormatArtifact(name);
     await assert.rejects(verifyPublishedFormatReleases(manifest, read), /immutable.*Create a new format release/);
+  }
+});
+
+test('the first and current test data schemas are covered by publication checksums', async () => {
+  const manifest = await readFormatReleases();
+  for (const directory of ['2.3', manifest.releases[manifest.currentVersion].directory]) {
+    const target = `schemas/${directory}/test-data.schema.json`;
+    const read = name => name === target ? Buffer.from('{}') : readFormatArtifact(name);
+    await assert.rejects(verifyPublishedFormatReleases(manifest, read), /immutable.*test-data/);
   }
 });
 
