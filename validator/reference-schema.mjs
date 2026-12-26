@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 const annotations = new Set(['$schema', '$id', '$comment', 'title', 'description', 'default', 'format']);
 const assertions = new Set([
   '$ref', '$defs', 'type', 'enum', 'const', 'properties', 'required',
-  'additionalProperties', 'propertyNames', 'items', 'minItems', 'uniqueItems',
+  'additionalProperties', 'propertyNames', 'minProperties', 'items', 'minItems', 'maxItems', 'uniqueItems',
   'contains', 'minContains', 'maxContains', 'minLength', 'pattern', 'minimum', 'maximum', 'exclusiveMinimum',
   'allOf', 'anyOf', 'if', 'then', 'else', 'not',
 ]);
@@ -61,6 +61,7 @@ export function validateReferenceSchema(value, schema, root = schema, jsonPath =
     if (branch !== undefined) validateReferenceSchema(value, branch, root, jsonPath);
   }
   if (object(value)) {
+    if (schema.minProperties !== undefined && Object.keys(value).length < schema.minProperties) invalid('Too few object properties.');
     for (const key of schema.required ?? []) {
       if (!Object.hasOwn(value, key)) invalid('Missing required property ' + key + '.');
     }
@@ -73,6 +74,7 @@ export function validateReferenceSchema(value, schema, root = schema, jsonPath =
   }
   if (Array.isArray(value)) {
     if (schema.minItems !== undefined && value.length < schema.minItems) invalid('Too few array items.');
+    if (schema.maxItems !== undefined && value.length > schema.maxItems) invalid('Too many array items.');
     if (schema.uniqueItems && value.some((entry, index) => value.slice(0, index).some(previous => isDeepStrictEqual(entry, previous)))) invalid('Array items must be unique.');
     if (schema.items !== undefined) value.forEach((child, index) => validateReferenceSchema(child, schema.items, root, jsonPath + '[' + index + ']'));
     if (schema.contains !== undefined) {

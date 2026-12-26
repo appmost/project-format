@@ -40,9 +40,9 @@ async function adaptive(project) {
   });
 }
 
-test('manifest selects 2.19.0 with documentVersion 2 and all frozen artifacts verify', async () => {
+test('manifest selects 2.20.0 with documentVersion 2 and all frozen artifacts verify', async () => {
   const manifest = await verifyPublishedArtifacts();
-  assert.equal(manifest.currentVersion, '2.19.0');
+  assert.equal(manifest.currentVersion, '2.20.0');
   assert.equal(manifest.documentVersion, 2);
   assert.equal((await loadFormatRelease()).registry.rowTypes.find(row => row.type === 'donutChart').introducedIn, '2.1.0');
 });
@@ -56,6 +56,37 @@ test('optional test data uses the requested release schema', async t => {
   data.dataSets[0].endpointResponses = [{ statusCode: 200 }];
   await write(file, data);
   await assert.rejects(validateProject(project), errorCode('invalid_typed_value'));
+});
+test('2.20 scenario clocks and HTTP variants enforce their schema limits', async t => {
+  const project = await valid(t);
+  const file = path.join(project, 'versions/1/test-data.json');
+  const endpoint = {
+    source: { integrationId: 'api', operation: 'search' }, statusCode: 200, delayMs: 0,
+    variants: Array.from({ length: 64 }, (_, i) => ({ match: { q: String(i) }, statusCode: 200 })),
+    sequence: Array.from({ length: 64 }, () => ({ statusCode: 503, delayMs: 5000 })),
+  };
+  endpoint.variants[0].sequence = [{ statusCode: 200, body: { time: '$now+60s' } }];
+  const scenario = {
+    id: 'search', name: 'Search', values: {}, clock: '2026-07-14T09:00:00Z', endpointResponses: [endpoint],
+  };
+  const check = async dataSet => {
+    await write(file, { collections: {}, bindings: [], dataSets: [dataSet] });
+    await validateProject(project, { formatVersion: '2.20.0' });
+  };
+  await check(scenario);
+  await assert.rejects(check({ ...scenario, clock: '2026-07-14T09:00:00' }), errorCode('invalid_typed_value'));
+  for (const mutate of [
+    response => { response.variants[0].match = {}; },
+    response => { response.variants[0].match.q = 1; },
+    response => { response.variants.push({ match: { q: 'extra' }, statusCode: 200 }); },
+    response => { response.sequence.push({ statusCode: 503 }); },
+    response => { response.variants[0].sequence[0].delayMs = 5001; },
+    response => { response.delayMs = -1; },
+  ]) {
+    const changed = structuredClone(scenario);
+    mutate(changed.endpointResponses[0]);
+    await assert.rejects(check(changed), errorCode('invalid_typed_value'));
+  }
 });
 test('test data must be a regular file inside the version directory', async t => {
   const project = await valid(t, async (p, scratch) => {

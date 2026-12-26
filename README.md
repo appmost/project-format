@@ -1,9 +1,11 @@
 # Appmost Project Format
 
 Appmost Project Format is the open specification for `.appmostapp` project
-packages. The current reference release is **2.19.0**, with **documentVersion 2**.
+packages. The current reference release is **2.20.0**, with **documentVersion 2**.
 The semantic reference release, decoder major and numbered stored project
 versions are separate axes.
+
+Reference 2.20.0 adds a fixed scenario clock and relative timestamps. Local HTTP responses can vary by request parameters or call order and include an optional delay.
 
 Reference 2.19.0 adds video playback and PDF sharing to shared App Clip prototypes. Offline Android Debug apps can use scenario HTTP responses and initial variable values.
 
@@ -31,11 +33,13 @@ publication.
 
 ## Specification and releases
 
-- [Normative 2.19.0 specification](spec/2.19.0.md)
+- [Normative 2.20.0 specification](spec/2.20.0.md)
 - [Release manifest and artifact checksums](releases.json)
-- [Current type registry](registry/2.19.json)
-- [Current app, page, version and test data schemas](schemas/2.19/)
-- [Chart properties and preset defaults](registry/chart-properties-2.19.json)
+- [Current type registry](registry/2.20.json)
+- [Current app, page, version and test data schemas](schemas/2.20/)
+- [Chart properties and preset defaults](registry/chart-properties-2.20.json)
+- [Frozen 2.19.0 specification](spec/2.19.0.md), [registry](registry/2.19.json)
+  and [schemas](schemas/2.19/)
 - [Frozen 2.18.0 specification](spec/2.18.0.md), [registry](registry/2.18.json)
   and [schemas](schemas/2.18/)
 - [Frozen 2.15.0 specification](spec/2.15.0.md), [registry](registry/2.15.json)
@@ -136,7 +140,7 @@ arbitrary additions or normalize old project content.
 ## Implementation support
 
 A valid project may require features unavailable in a particular renderer.
-The [current registry](registry/2.19.json) declares support per type.
+The [current registry](registry/2.20.json) declares support per type.
 
 | Format surface | iOS (SwiftUI) | Android (Compose) | Appmost Design |
 | --- | ---: | ---: | ---: |
